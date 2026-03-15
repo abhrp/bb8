@@ -76,7 +76,7 @@ def main():
     print("Searching for BB-8... (make sure it's awake)")
 
     try:
-        toy = scanner.find_toy(toy_name="BB-8")
+        toy = scanner.find_toy(toy_name="BB-D3F9")
     except Exception as e:
         print(f"Could not find BB-8: {e}")
         print("Place BB-8 on charger or shake it, then retry.")

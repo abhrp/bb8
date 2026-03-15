@@ -2,10 +2,10 @@
 BB-8 Remote Control - Keyboard-driven driving.
 
 Controls:
-  Up Arrow    - Increase speed (forward)
-  Down Arrow  - Decrease speed (reverse)
-  Left Arrow  - Turn left 30 degrees
-  Right Arrow - Turn right 30 degrees
+  Up Arrow    - Move forward (hold to drive)
+  Down Arrow  - Move backward (hold to drive)
+  Left Arrow  - Move left (hold to drive)
+  Right Arrow - Move right (hold to drive)
   Spacebar    - Emergency stop
   ESC         - Quit and power down
 
@@ -21,9 +21,8 @@ from spherov2 import scanner
 from spherov2.sphero_edu import SpheroEduAPI
 from spherov2.types import Color
 
-SPEED_INCREMENT = 50
+DRIVE_SPEED = 100
 HEADING_INCREMENT = 30
-MAX_SPEED = 255
 
 heading = 0
 speed = 0
@@ -34,13 +33,15 @@ def on_press(key):
     global heading, speed, running
 
     if key == Key.up:
-        speed = min(speed + SPEED_INCREMENT, MAX_SPEED)
+        speed = DRIVE_SPEED
     elif key == Key.down:
-        speed = max(speed - SPEED_INCREMENT, -MAX_SPEED)
+        speed = -DRIVE_SPEED
     elif key == Key.left:
-        heading = (heading - HEADING_INCREMENT) % 360
+        heading = 270
+        speed = DRIVE_SPEED
     elif key == Key.right:
-        heading = (heading + HEADING_INCREMENT) % 360
+        heading = 90
+        speed = DRIVE_SPEED
     elif key == Key.space:
         speed = 0
     elif key == Key.esc:
@@ -49,14 +50,21 @@ def on_press(key):
         return False  # stops the listener
 
 
+def on_release(key):
+    global speed
+
+    if key in (Key.up, Key.down, Key.left, Key.right):
+        speed = 0
+
+
 def main():
     global heading, speed, running
 
     print("BB-8 Remote Control")
     print("=" * 40)
     print("Controls:")
-    print("  Up/Down   - Speed forward/reverse")
-    print("  Left/Right - Turn ±30 degrees")
+    print("  Up/Down    - Hold to drive forward/reverse")
+    print("  Left/Right - Hold to drive left/right")
     print("  Space     - Emergency stop")
     print("  ESC       - Quit")
     print("=" * 40)
@@ -64,7 +72,7 @@ def main():
     print("Searching for BB-8... (make sure it's awake)")
 
     try:
-        toy = scanner.find_toy(toy_name="BB-8")
+        toy = scanner.find_toy(toy_name="BB-D3F9")
     except Exception as e:
         print(f"Could not find BB-8: {e}")
         print("Place BB-8 on charger or shake it, then retry.")
@@ -85,7 +93,7 @@ def main():
 
             droid.set_main_led(Color(r=0, g=255, b=0))
 
-            listener = Listener(on_press=on_press)
+            listener = Listener(on_press=on_press, on_release=on_release)
             listener.daemon = True
             listener.start()
 
